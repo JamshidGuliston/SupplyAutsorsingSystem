@@ -13,10 +13,16 @@ class RemoveAgeNameIdColumFromFoodCompositions extends Migration
      */
     public function up()
     {
-        Schema::table('food_compositions', function (Blueprint $table) {
-            $table->dropColumn('age_name_id');
-            $table->dropColumn('product_weight');
-        });
+        if (Schema::hasColumn('food_compositions', 'age_name_id')) {
+            Schema::table('food_compositions', function (Blueprint $table) {
+                $table->dropColumn('age_name_id');
+            });
+        }
+        if (Schema::hasColumn('food_compositions', 'product_weight')) {
+            Schema::table('food_compositions', function (Blueprint $table) {
+                $table->dropColumn('product_weight');
+            });
+        }
     }
 
     /**

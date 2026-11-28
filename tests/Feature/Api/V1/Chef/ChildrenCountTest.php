@@ -36,7 +36,7 @@ class ChildrenCountTest extends TestCase
             'name' => 'Test Chef', 'email' => 'c@t.lo',
             'password' => bcrypt('x'), 'role_id' => Roles::CHEF,
         ]);
-        $kg = Kindgarden::create([
+        $kg = Kindgarden::create(['region_id' => 1, 'kingar_password' => 'x', 'telegram_user_id' => 0, 'worker_count' => 0, 'hide' => 0, 'worker_age_id' => 0,
             'kingar_name' => 'Bog\'cha 1',
             'lat' => 41.31, 'lng' => 69.27, 'geofence_radius' => 200,
         ]);
@@ -54,12 +54,14 @@ class ChildrenCountTest extends TestCase
             'king_age_name_id' => $age1->id,
             'kingar_children_number' => 10,
             'workers_count' => 5,
+            'kingar_menu_id' => 0,
         ]);
         Nextday_namber::create([
             'kingar_name_id' => $kg->id,
             'king_age_name_id' => $age2->id,
             'kingar_children_number' => 12,
             'workers_count' => 5,
+            'kingar_menu_id' => 0,
         ]);
 
         return [$chef, $kg, $age1, $age2];
@@ -170,7 +172,7 @@ class ChildrenCountTest extends TestCase
             'name' => 'Test Chef', 'email' => 'c@t.lo',
             'password' => bcrypt('x'), 'role_id' => Roles::CHEF,
         ]);
-        $kg = Kindgarden::create([
+        $kg = Kindgarden::create(['region_id' => 1, 'kingar_password' => 'x', 'telegram_user_id' => 0, 'worker_count' => 0, 'hide' => 0, 'worker_age_id' => 0,
             'kingar_name' => 'Bog\'cha 1',
             'lat' => 41.31, 'lng' => 69.27, 'geofence_radius' => 200,
         ]);

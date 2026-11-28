@@ -14,9 +14,15 @@ class AddProductNameIdToMenuCompositionsTable extends Migration
     public function up()
     {
         Schema::table('menu_compositions', function (Blueprint $table) {
-            $table->integer('product_name_id')->after('menu_food_id');
-            $table->integer('age_range_id')->after('product_name_id');
-            $table->double('weight'. 8, 5)->after('age_range_id');
+            if (!Schema::hasColumn('menu_compositions', 'product_name_id')) {
+                $table->integer('product_name_id')->after('menu_food_id');
+            }
+            if (!Schema::hasColumn('menu_compositions', 'age_range_id')) {
+                $table->integer('age_range_id')->after('product_name_id');
+            }
+            if (!Schema::hasColumn('menu_compositions', 'weight8')) {
+                $table->double('weight'. 8, 5)->after('age_range_id');
+            }
         });
     }
 

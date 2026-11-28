@@ -19,7 +19,8 @@ class CreateChefDevicesTable extends Migration
             $table->timestamps();
 
             $table->unique(['user_id', 'fcm_token'], 'uniq_user_token');
-            $table->index('user_id', 'idx_user_id');
+            // SQLite index names are database-wide, and chef_attendances already uses idx_user_id.
+            $table->index('user_id', Schema::getConnection()->getDriverName() === 'sqlite' ? 'idx_chef_devices_user_id' : 'idx_user_id');
             // FK constraint intentionally omitted (see chef_attendances note).
         });
     }
