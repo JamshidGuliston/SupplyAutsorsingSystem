@@ -1,6 +1,6 @@
 import {
   isMenuHiddenNow, msUntilMenuVisible, formatTotal, formatPerUnit, relDayLabel,
-  isWeekendKey, applyStaleGuard, menuLayout,
+  isWeekendKey, applyStaleGuard, menuLayout, nextMenuBoundaryMs, serverHiddenRetryAt,
 } from '../../src/lib/menuView';
 import type { MenuResponse, MenuDay } from '../../src/api/menu';
 
@@ -87,5 +87,26 @@ describe('menuView', () => {
     expect(
       menuLayout(data({ today: '2026-11-29', day_opened: true, actual: day('2026-11-29') })),
     ).toEqual({ segments: true, defaultTab: 'actual' });
+  });
+
+  it('nextMenuBoundaryMs: 06:00, 09:30 (ish kuni) yoki Toshkent yarim tuni — qaysi biri oldin', () => {
+    // Dushanba 05:55 -> 06:00
+    expect(nextMenuBoundaryMs(at('2026-11-30T00:55:00Z'))).toBe(Date.parse('2026-11-30T01:00:00Z'));
+    // Dushanba 06:00 aniq -> 09:30
+    expect(nextMenuBoundaryMs(at('2026-11-30T01:00:00Z'))).toBe(Date.parse('2026-11-30T04:30:00Z'));
+    // Dushanba 10:00 -> seshanba 00:00
+    expect(nextMenuBoundaryMs(at('2026-11-30T05:00:00Z'))).toBe(Date.parse('2026-11-30T19:00:00Z'));
+    // Shanba 05:55 -> yakshanba 00:00 (dam olish kuni oyna yo'q)
+    expect(nextMenuBoundaryMs(at('2026-11-28T00:55:00Z'))).toBe(Date.parse('2026-11-28T19:00:00Z'));
+  });
+
+  it("serverHiddenRetryAt: visible_from kelajakda bo'lsa o'sha payt, aks holda 45 s keyin", () => {
+    const h = data({ hidden: true, visible_from: '09:30', estimate: null });
+    // So'rov 05:59 da (mijoz soati orqada): 09:30 gacha kutamiz.
+    expect(serverHiddenRetryAt(h, Date.parse('2026-11-30T00:59:00Z'))).toBe(Date.parse('2026-11-30T04:30:00Z'));
+    // So'rov 10:00 da: 45 soniyadan keyin qayta.
+    const t = Date.parse('2026-11-30T05:00:00Z');
+    expect(serverHiddenRetryAt(h, t)).toBe(t + 45_000);
+    expect(serverHiddenRetryAt(data({ hidden: true, visible_from: null }), t)).toBe(t + 45_000);
   });
 });

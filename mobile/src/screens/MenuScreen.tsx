@@ -18,7 +18,8 @@ import { useMenu, MENU_KEY, MenuResponse } from '../api/menu';
 import { userFacingError } from '../api/errors';
 import {
   isMenuHiddenNow,
-  msUntilMenuVisible,
+  nextMenuBoundaryMs,
+  serverHiddenRetryAt,
   relDayLabel,
   applyStaleGuard,
   menuLayout,
@@ -29,31 +30,32 @@ import { spacing } from '../theme/spacing';
 
 type Tab = 'actual' | 'estimate';
 
-// Oyna tugagandan biroz keyin so'raymiz — server soati bir oz orqada bo'lsa ham menyu ochiq bo'lsin.
-const WINDOW_END_SLACK_MS = 1000;
+// Chegaradan biroz keyin so'raymiz — server soati bir oz orqada bo'lsa ham holat almashgan bo'lsin.
+const BOUNDARY_SLACK_MS = 1000;
 
 // "Menyu" tabi (spets §7, maket 01-menyu.html): bugungi haqiqiy va keyingi ish kuni taxminiy menyusi.
 export function MenuScreen() {
   const qc = useQueryClient();
-  const { data, isLoading, error, refetch, dataUpdatedAt } = useMenu();
+  const { data, error, refetch, dataUpdatedAt } = useMenu();
   const [tab, setTab] = useState<Tab | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  // Oyna tugaganda qayta chizish uchun: `now` har chizishda yangidan olinadi.
+  // Soat chegarasida qayta chizish uchun: `now` har chizishda yangidan olinadi.
   const [, setTick] = useState(0);
 
   const now = new Date();
-  const msLeft = msUntilMenuVisible(now);
+  // Keyingi chegara (06:00, 09:30, yarim tun) — mutlaq vaqt, shuning uchun har chizishda o'zgarmaydi
+  // va taymer faqat chegara o'tgandan keyin qayta qo'yiladi.
+  const boundary = nextMenuBoundaryMs(now);
 
-  // Ertalabki oyna (06:00–09:30) tugaganda ekranni qayta chizamiz va menyuni qayta so'raymiz.
-  // Taymer har chizishda va ekran yopilganda tozalanadi.
+  // Chegarada ekranni qayta chizamiz (yashirin karta, bugungi kalit, yorliqlar) va menyuni qayta so'raymiz.
+  // Taymer ekran yopilganda tozalanadi.
   useEffect(() => {
-    if (msLeft === null) return undefined;
     const t = setTimeout(() => {
       setTick((n) => n + 1);
       qc.invalidateQueries({ queryKey: MENU_KEY });
-    }, msLeft + WINDOW_END_SLACK_MS);
+    }, Math.max(0, boundary - Date.now()) + BOUNDARY_SLACK_MS);
     return () => clearTimeout(t);
-  }, [msLeft, qc]);
+  }, [boundary, qc]);
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -67,8 +69,21 @@ export function MenuScreen() {
   const today = tashkentDateKey(now);
   // Eski kesh himoyasi: kun o'zgargan bo'lsa kechagi haqiqiy menyu (va kechagi "yashirin") tashlanadi.
   const guarded = data ? applyStaleGuard(data, today) : undefined;
+  const clockHidden = isMenuHiddenNow(now);
+  // Serverning "yashirin" belgisiga faqat yangi (xatosiz) javobda ishonamiz; aks holda — soat.
+  const serverHidden = Boolean(guarded?.hidden) && !error;
   // Ertalabki oyna boshqa barcha holatlardan ustun (kesh bo'lsa ham).
-  const hidden = Boolean(guarded?.hidden) || isMenuHiddenNow(now);
+  const hidden = serverHidden || clockHidden;
+
+  // Server yashirgan, mijoz soati esa ochiq (soatlar farqi): o'zimiz qayta so'raymiz.
+  const retryAt = serverHidden && !clockHidden && data ? serverHiddenRetryAt(data, dataUpdatedAt) : null;
+  useEffect(() => {
+    if (retryAt === null) return undefined;
+    const t = setTimeout(() => {
+      qc.invalidateQueries({ queryKey: MENU_KEY });
+    }, Math.max(0, retryAt - Date.now()) + BOUNDARY_SLACK_MS);
+    return () => clearTimeout(t);
+  }, [retryAt, qc]);
 
   return (
     <HeroScreen
@@ -85,10 +100,11 @@ export function MenuScreen() {
           testID="menu-hidden"
         />
       ) : !guarded ? (
-        isLoading ? (
-          <MenuSkeleton />
-        ) : (
+        // Xato bo'lmaguncha (yuklanish yoki tarmoqsiz to'xtatilgan so'rov) — skelet.
+        error ? (
           <LoadFailed message={userFacingError(error)} onRetry={() => void refetch()} />
+        ) : (
+          <MenuSkeleton />
         )
       ) : (
         <MenuBody

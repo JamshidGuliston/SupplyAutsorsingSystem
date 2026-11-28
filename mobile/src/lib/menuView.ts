@@ -1,6 +1,13 @@
 // Menyu ekrani uchun sof ko'rsatish qarorlari. Intl va toLocaleString ishlatilmaydi.
 import type { MenuResponse } from '../api/menu';
-import { tashkentDateKey, tashkentHHMM, weekdayForKey, uzDateLabelForKey } from './uzTime';
+import {
+  tashkentDateKey,
+  tashkentHHMM,
+  weekdayForKey,
+  uzDateLabelForKey,
+  tashkentWallTimeMs,
+  addDaysToKey,
+} from './uzTime';
 
 const HIDE_FROM = '06:00';
 const HIDE_UNTIL = '09:30';
@@ -28,6 +35,29 @@ export function msUntilMenuVisible(now: Date): number | null {
   return diffMin * 60_000 - secMs;
 }
 
+// Ekran holati o'zgaradigan keyingi soat chegarasi (UTC ms): ish kuni 06:00 va 09:30,
+// har kuni Toshkent yarim tuni — qaysi biri oldin kelsa.
+export function nextMenuBoundaryMs(now: Date): number {
+  const key = tashkentDateKey(now);
+  const t = now.getTime();
+  const candidates = [tashkentWallTimeMs(addDaysToKey(key, 1), '00:00')];
+  if (!isWeekendKey(key)) {
+    candidates.push(tashkentWallTimeMs(key, HIDE_FROM), tashkentWallTimeMs(key, HIDE_UNTIL));
+  }
+  return Math.min(...candidates.filter((c) => c > t));
+}
+
+// Server "yashirin" degan, mijoz soati esa ochiq: qachon qayta so'rash (UTC ms).
+// visible_from shu kuni hali kelmagan bo'lsa — o'sha payt, aks holda javobdan 45 s keyin.
+export const SERVER_HIDDEN_RETRY_MS = 45_000;
+export function serverHiddenRetryAt(d: MenuResponse, fetchedAt: number): number {
+  if (d.visible_from) {
+    const at = tashkentWallTimeMs(d.today, d.visible_from);
+    if (at > fetchedAt) return at;
+  }
+  return fetchedAt + SERVER_HIDDEN_RETRY_MS;
+}
+
 // Vergul kasr belgisi, aniq xonalar soni bilan; null -> "—".
 export function formatTotal(v: number | null, precision: 2 | 3): string {
   if (v === null) return '—';
@@ -42,9 +72,7 @@ export function formatPerUnit(v: number): string {
 
 export function relDayLabel(key: string, todayKey: string): string {
   if (key === todayKey) return 'Bugun';
-  const [y, m, d] = todayKey.split('-').map(Number);
-  const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-  if (key === next) return 'Ertaga';
+  if (key === addDaysToKey(todayKey, 1)) return 'Ertaga';
   return uzDateLabelForKey(key).split(',')[0];
 }
 

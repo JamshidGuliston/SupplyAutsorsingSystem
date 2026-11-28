@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, fireEvent, act } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { RefreshControl } from 'react-native';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { MenuScreen } from '../../src/screens/MenuScreen';
 import { api } from '../../src/api/client';
 import { saveMenu as saveMenuFor, clearMenuCache } from '../../src/menu/menuCache';
@@ -219,5 +220,91 @@ describe('MenuScreen', () => {
     get.mockReturnValue(new Promise(() => {}));
     const s = renderMenu();
     expect(s.getByTestId('menu-skeleton')).toBeTruthy();
+  });
+
+  it("05:55 da ochilgan: 06:00 da foydalanuvchi harakatisiz yashirin karta", async () => {
+    jest.setSystemTime(new Date('2026-11-30T00:55:00Z'));
+    get.mockResolvedValueOnce({ data: full() }).mockResolvedValueOnce({ data: hiddenResp() });
+    const s = renderMenu();
+    expect(await s.findByText('HAQIQIY MENYU')).toBeTruthy();
+    expect(get).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      jest.advanceTimersByTime(5 * 60_000 + 2_000);
+    });
+    expect(s.getByText('Menyular tayyorlanmoqda')).toBeTruthy();
+    expect(s.queryByText('HAQIQIY MENYU')).toBeNull();
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("23:59 da ochilgan: yarim tundan keyin bugungi kalit va yorliqlar yangilanadi", async () => {
+    jest.setSystemTime(new Date('2026-11-30T18:59:00Z'));
+    // Yarim tundagi qayta so'rov javob bermaydi — eski kesh himoyasi ishlaydi.
+    get.mockResolvedValueOnce({ data: full() }).mockReturnValueOnce(new Promise(() => {}));
+    const s = renderMenu();
+    expect(await s.findByText('HAQIQIY MENYU')).toBeTruthy();
+    expect(s.getByText('Taxminiy · Ertaga')).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(62_000);
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(s.queryByText('HAQIQIY MENYU')).toBeNull();
+    expect(s.getByText('Taxminiy · Bugun')).toBeTruthy();
+    expect(s.getByText('TAXMINIY MENYU')).toBeTruthy();
+  });
+
+  it("server yashirgan, mijoz soati esa ochiq: qayta so'rab tiklanadi", async () => {
+    jest.setSystemTime(new Date('2026-11-30T05:00:00Z'));
+    get.mockResolvedValueOnce({ data: hiddenResp() }).mockResolvedValueOnce({ data: full() });
+    const s = renderMenu();
+    expect(await s.findByText('Menyular tayyorlanmoqda')).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(30_000);
+    });
+    expect(get).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      jest.advanceTimersByTime(16_000);
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(await s.findByText('HAQIQIY MENYU')).toBeTruthy();
+    expect(s.queryByText('Menyular tayyorlanmoqda')).toBeNull();
+  });
+
+  it("server yashirgan javob xato bilan eskirsa — faqat soatga ishoniladi", async () => {
+    jest.setSystemTime(new Date('2026-11-30T05:00:00Z'));
+    get.mockResolvedValueOnce({ data: hiddenResp() }).mockRejectedValueOnce(new Error('Network Error'));
+    const s = renderMenu();
+    expect(await s.findByText('Menyular tayyorlanmoqda')).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(46_000);
+    });
+    expect(await s.findByText(/^Internet yo'q · /)).toBeTruthy();
+    expect(s.queryByText('Menyular tayyorlanmoqda')).toBeNull();
+  });
+
+  it("tarmoq yo'q, so'rov to'xtatilgan, kesh yo'q: xato emas, skelet", () => {
+    jest.setSystemTime(new Date('2026-11-30T05:00:00Z'));
+    onlineManager.setOnline(false);
+    try {
+      const s = renderMenu();
+      expect(get).not.toHaveBeenCalled();
+      expect(s.getByTestId('menu-skeleton')).toBeTruthy();
+      expect(s.queryByText("Ma'lumotni yuklab bo'lmadi")).toBeNull();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+
+  it("qayta so'rov haqiqiy menyuni keltirsa standart tab haqiqiyga o'tadi", async () => {
+    jest.setSystemTime(new Date('2026-11-30T05:00:00Z'));
+    get
+      .mockResolvedValueOnce({ data: full({ day_opened: false, actual: null }) })
+      .mockResolvedValueOnce({ data: full() });
+    const s = renderMenu();
+    expect(await s.findByText('TAXMINIY MENYU')).toBeTruthy();
+    await act(async () => {
+      await s.UNSAFE_getByType(RefreshControl).props.onRefresh();
+    });
+    expect(await s.findByText('HAQIQIY MENYU')).toBeTruthy();
+    expect(s.queryByText('TAXMINIY MENYU')).toBeNull();
   });
 });

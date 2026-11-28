@@ -109,3 +109,15 @@ export function uzDateLabelForKey(key: string): string {
   const [, m, d] = key.split('-').map(Number);
   return `${WEEKDAYS[weekdayForKey(key)]}, ${d}-${MONTHS[m - 1]}`;
 }
+
+// "YYYY-MM-DD" Toshkent kunidagi "HH:MM" devor soati -> UTC millisekund.
+export function tashkentWallTimeMs(key: string, hhmm: string): number {
+  const [y, m, d] = key.split('-').map(Number);
+  return Date.UTC(y, m - 1, d, Number(hhmm.slice(0, 2)), Number(hhmm.slice(3, 5))) - TASHKENT_OFFSET_MS;
+}
+
+// "YYYY-MM-DD" kalitiga n kun qo'shadi (oy/yil chegarasi bilan).
+export function addDaysToKey(key: string, n: number): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
