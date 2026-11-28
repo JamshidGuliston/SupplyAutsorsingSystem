@@ -59,9 +59,9 @@ describe('authStore', () => {
   });
 
   it('clearSession menyu keshini ham tozalaydi', async () => {
-    saveMenu(sampleMenu, 1);
+    saveMenu(sampleMenu, 1, 1);
     await useAuthStore.getState().clearSession();
-    expect(loadMenu()).toBeNull();
+    expect(loadMenu(1)).toBeNull();
   });
 
   it("chiqishda kesh va davomat do'koni tozalanadi — keyingi hisob oldingisining bog'chasini ko'rmaydi", async () => {

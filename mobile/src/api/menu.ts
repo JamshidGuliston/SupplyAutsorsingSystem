@@ -1,6 +1,7 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { api } from './client';
 import { saveMenu, loadMenu } from '../menu/menuCache';
+import { loadUser } from '../auth/userStore';
 
 export interface MenuProduct {
   id: number;
@@ -73,13 +74,19 @@ export async function getMenu(): Promise<MenuResponse> {
 export const MENU_KEY = ['menu'] as const;
 
 // Oxirgi muvaffaqiyatli javob MMKV'da: ilova oflayn ochilsa ham menyu darhol ko'rinadi.
+// Kesh egasi — saqlangan foydalanuvchi (authStore.user ning MMKV nusxasi; authStore'ni bu yerga
+// import qilsak aylanma bog'liqlik bo'ladi). Chiqishda u o'chiriladi.
 export function useMenu(): UseQueryResult<MenuResponse> {
-  const cached = loadMenu();
+  const cached = loadMenu(loadUser()?.id ?? null);
   return useQuery<MenuResponse>({
     queryKey: MENU_KEY,
     queryFn: async () => {
+      const owner = loadUser()?.id ?? null;
       const data = await getMenu();
-      saveMenu(data, Date.now());
+      // So'rov davomida chiqilgan (yoki boshqa hisob kirgan) bo'lsa keshga yozmaymiz;
+      // yashirin javob ham yozilmaydi — oxirgi haqiqiy menyu keshda qoladi.
+      const stillOwner = owner !== null && loadUser()?.id === owner;
+      if (stillOwner && !data.hidden) saveMenu(data, Date.now(), owner);
       return data;
     },
     initialData: cached?.data,

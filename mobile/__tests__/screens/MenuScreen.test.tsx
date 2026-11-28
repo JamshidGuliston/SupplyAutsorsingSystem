@@ -3,13 +3,18 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MenuScreen } from '../../src/screens/MenuScreen';
 import { api } from '../../src/api/client';
-import { saveMenu, clearMenuCache } from '../../src/menu/menuCache';
+import { saveMenu as saveMenuFor, clearMenuCache } from '../../src/menu/menuCache';
+import { saveUser, clearUser } from '../../src/auth/userStore';
 import type { MenuDay, MenuResponse } from '../../src/api/menu';
 
 // Menyu so'rovi shu axios nusxasi orqali ketadi — tarmoq chegarasida soxtalashtiramiz.
 jest.mock('../../src/api/client', () => ({ api: { get: jest.fn(), post: jest.fn() } }));
 
 const get = api.get as jest.Mock;
+
+// Kirgan oshpaz (kesh egasi).
+const USER = { id: 1, name: 'A', email: 'a@t.l', role_id: 6 };
+const saveMenu = (d: MenuResponse, at: number) => saveMenuFor(d, at, USER.id);
 
 const day = (date: string, precision: 2 | 3, total: number): MenuDay => ({
   date,
@@ -77,10 +82,12 @@ describe('MenuScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     clearMenuCache();
+    saveUser(USER);
     jest.useFakeTimers();
   });
 
   afterEach(() => {
+    clearUser();
     jest.clearAllTimers();
     jest.useRealTimers();
   });
