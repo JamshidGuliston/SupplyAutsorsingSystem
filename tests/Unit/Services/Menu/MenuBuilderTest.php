@@ -156,4 +156,39 @@ class MenuBuilderTest extends TestCase
         $this->assertEquals(4.17, array_values(array_filter($r['day_total'], fn ($x) => $x['id'] === 7))[0]['total']);
         $this->assertEquals(1.13, $this->product($this->food($r, 0, 1, 31), 7)['total']);
     }
+
+    private function halfGramGroup(int $workers, array $workerFoods): array
+    {
+        return [
+            'age_range' => ['id' => 4, 'name' => '3-7 ёш'],
+            'menu_name' => '5-кун',
+            'children_count' => 13,
+            'workers_count' => $workers,
+            'worker_food_ids' => $workerFoods,
+            'items' => [$this->item(3, 'Тушлик', 52, 'Мастава', 30, 'Зира', 'кг', 1000, 1, 0.5)],
+        ];
+    }
+
+    // Haqiqiy menyu PDF'i printf("%01.3f") bilan chiqaradi: 13 * 0.5 / 1000 = 0.0065
+    // ikkilikda 0.00649999... bo'lgani uchun PDF 0.006 ko'rsatadi (round() 0.007 berardi).
+    public function test_precision_3_matches_pdf_printf_rounding_for_dish_and_day_total(): void
+    {
+        $r = (new MenuBuilder())->build([$this->halfGramGroup(0, [])], 3);
+        $this->assertSame(0.006, $this->product($this->food($r, 0, 3, 52), 30)['total']);
+        $this->assertSame(0.006, $r['day_total'][0]['total']);
+    }
+
+    public function test_precision_3_matches_pdf_printf_rounding_for_workers(): void
+    {
+        $r = (new MenuBuilder())->build([$this->halfGramGroup(13, [52])], 3);
+        $this->assertSame(0.006, $r['groups'][0]['workers']['products'][0]['total']);
+    }
+
+    // Taxminiy menyu PDF'i number_format(..., 2) — yarim yuqoriga yaxlitlash saqlanadi.
+    public function test_precision_2_keeps_half_up_rounding(): void
+    {
+        $r = (new MenuBuilder())->build([$this->halfGramGroup(0, [])], 2);
+        // 0.0065 -> 0.01
+        $this->assertSame(0.01, $this->product($this->food($r, 0, 3, 52), 30)['total']);
+    }
 }

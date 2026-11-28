@@ -171,8 +171,14 @@ class MenuBuilder
             return null;
         }
 
-        // Pre-round to absorb binary float error (e.g. 2.0249999999999999 -> 2.025)
-        // before the half-away-from-zero rounding to the requested precision.
+        if ($precision === 3) {
+            // The actual-menu PDF prints with printf("%01.3f"), which rounds the exact
+            // binary value (13 * 0.5 / 1000 = 0.00649999... -> 0.006). Match it exactly.
+            return (float) sprintf('%.3f', $raw / $div);
+        }
+
+        // The estimate PDF uses number_format(..., 2): pre-round to absorb binary float
+        // error (e.g. 2.0249999999999999 -> 2.025) before half-away-from-zero rounding.
         return round(round($raw / $div, 10), $precision);
     }
 }

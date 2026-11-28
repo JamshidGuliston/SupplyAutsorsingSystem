@@ -541,4 +541,62 @@ class MenuTest extends TestCase
             }
         }
     }
+
+    public function test_actual_ignores_past_day_rows_and_other_kindergarten(): void
+    {
+        $this->freezeAt('2026-11-30 10:00:00');
+        [$chef, $kg] = $this->setupChef();
+        $friday = $this->day(27);
+        $monday = $this->day(30);
+        // past day: same title_menu_id/age, different weight and different count
+        $past = $this->rows();
+        $past[0] = [1, 31, 9, 999];
+        $past[1] = [1, 31, 7, 999];
+        $this->activeMenus($friday, self::MENU, self::AGE, $past);
+        $this->numberChildren($friday, $kg->id, 99, 9);
+        // another kindergarten's row for today, inserted before ours
+        $other = $this->kindgarden('Boshqa', [self::AGE], $this->chef('o@t.lo'));
+        $this->numberChildren($monday, $other->id, 77, 7);
+        // today
+        $this->numberChildren($monday, $kg->id, 45, 6);
+        $this->activeMenus($monday);
+
+        $a = $this->getMenu($chef)['actual'];
+
+        $this->assertSame('2026-11-30', $a['date']);
+        $this->assertCount(1, $a['groups']);
+        $this->assertSame(45, $a['groups'][0]['children_count']);
+        $this->assertSame(6, $a['groups'][0]['workers_count']);
+        $food31 = $this->findFood($a, 1, 31);
+        $this->assertEquals(150, $this->findProduct($food31['products'], 9)['per_child']);
+        $this->assertEquals(6.75, $this->findProduct($food31['products'], 9)['total']);
+        $this->assertEquals(25, $this->findProduct($food31['products'], 7)['per_child']);
+        $this->assertEquals(1.125, $this->findProduct($food31['products'], 7)['total']);
+        $this->assertEquals(4.05, $this->findProduct($a['day_total'], 7)['total']);
+    }
+
+    public function test_same_day_number_in_other_month_or_year_is_not_today(): void
+    {
+        $this->freezeAt('2026-11-30 10:00:00');
+        [$chef, $kg] = $this->setupChef();
+        DB::table('years')->insert(['id' => 2, 'year_name' => '2025', 'year_active' => 0]);
+        $monday = $this->day(30, self::NOV, 100);
+        $december = $this->day(30, self::DEC, 200);
+        $lastYear = (int) DB::table('days')->insertGetId(['id' => 300, 'day_number' => 30, 'month_id' => self::NOV, 'year_id' => 2]);
+
+        $this->numberChildren($monday, $kg->id, 45, 6);
+        $this->activeMenus($monday);
+        foreach ([$december, $lastYear] as $wrong) {
+            $this->numberChildren($wrong, $kg->id, 99, 9);
+            $rows = $this->rows();
+            $rows[1] = [1, 31, 7, 999];
+            $this->activeMenus($wrong, self::MENU, self::AGE, $rows);
+        }
+
+        $a = $this->getMenu($chef)['actual'];
+
+        $this->assertNotNull($a);
+        $this->assertSame(45, $a['groups'][0]['children_count']);
+        $this->assertEquals(1.125, $this->findProduct($this->findFood($a, 1, 31)['products'], 7)['total']);
+    }
 }
