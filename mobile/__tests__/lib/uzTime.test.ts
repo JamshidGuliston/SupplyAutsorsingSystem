@@ -1,6 +1,6 @@
 import {
   parseServerIso, tashkentHHMM, tashkentDateKey, utcIsoToTashkentHHMM, greeting,
-  uzDateLabel, submittedLabel, nextOpeningLabel, workDuration,
+  uzDateLabel, submittedLabel, nextOpeningLabel, workDuration, uzDateLabelForKey, weekdayForKey,
 } from '../../src/lib/uzTime';
 
 const at = (iso: string) => new Date(iso);
@@ -54,5 +54,11 @@ describe('uzTime', () => {
     expect(workDuration('2026-11-26T03:00:00Z', '2026-11-26T12:00:00Z')).toBe('9 soat');
     expect(workDuration('2026-11-26T12:00:00Z', '2026-11-26T03:00:00Z')).toBeNull();
     expect(workDuration('x', '2026-11-26T03:00:00Z')).toBeNull();
+  });
+
+  it("uzDateLabelForKey va weekdayForKey kalit bo'yicha ishlaydi", () => {
+    expect(uzDateLabelForKey('2026-11-30')).toBe('Dushanba, 30-noyabr');
+    expect(weekdayForKey('2026-11-28')).toBe(6);
+    expect(weekdayForKey('2026-11-29')).toBe(0);
   });
 });

@@ -97,3 +97,15 @@ export function workDuration(inIso: string, outIso: string): string | null {
   if (mins === 0) return `${hours} soat`;
   return `${hours} soat ${mins} daq`;
 }
+
+// "YYYY-MM-DD" kalitidan hafta kuni (0 = Yakshanba). Kalit allaqachon Toshkent kuni, shuning uchun UTC yarim tun.
+export function weekdayForKey(key: string): number {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+// "2026-11-30" -> "Dushanba, 30-noyabr"
+export function uzDateLabelForKey(key: string): string {
+  const [, m, d] = key.split('-').map(Number);
+  return `${WEEKDAYS[weekdayForKey(key)]}, ${d}-${MONTHS[m - 1]}`;
+}
