@@ -1,0 +1,193 @@
+<style>
+  .row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin-top:18px}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .ph{width:300px;height:620px;border-radius:38px;background:#111;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .sc{width:100%;height:100%;border-radius:30px;overflow:hidden;position:relative;font-family:Roboto,"Segoe UI",system-ui,sans-serif;color:#0D0D0D;background:#F7F6F4}
+  .sb{height:26px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600}
+  .tag{font-size:13px;font-weight:700;color:#444;text-align:center}
+  .tag small{display:block;font-weight:400;color:#888;font-size:12px;max-width:290px;margin-top:3px}
+  .hero{height:128px;background:linear-gradient(150deg,#F47A55 0%,#EF5B3C 45%,#D9431F 100%);position:relative;overflow:hidden;color:#fff;padding:0 20px}
+  .hero:before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.09);right:-60px;top:-70px}
+  .hero .kg{font-size:21px;font-weight:800;letter-spacing:-.5px;margin-top:4px;position:relative}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;margin-top:8px;margin-right:4px}
+  .off{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#C62828;border-radius:999px;padding:4px 10px 4px 8px;font-size:10.5px;font-weight:700;box-shadow:0 4px 10px rgba(0,0,0,.12);position:relative;z-index:2}
+  .sheet{position:absolute;top:108px;left:0;right:0;bottom:62px;background:#F7F6F4;border-radius:24px 24px 0 0;padding:14px 12px 0;overflow:hidden}
+  .card{background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(40,30,20,.06);margin-bottom:10px}
+  .est{border-radius:16px;background:#FDF3E0;border:1.5px solid #F2C46D;padding:10px 12px;margin-bottom:10px}
+  .est b{display:block;font-size:19px;font-weight:900;letter-spacing:1.5px;color:#9A5B00}
+  .est span{font-size:11px;color:#7A5200;line-height:1.35}
+  .real{border-radius:16px;background:#E7F5EC;border:1.5px solid #9ED3B1;padding:10px 12px;margin-bottom:10px}
+  .real b{display:block;font-size:15px;font-weight:900;letter-spacing:1px;color:#14884A}
+  .real span{font-size:11px;color:#1D5E39}
+  .seg{display:flex;background:#ECEAE6;border-radius:12px;padding:3px;margin-bottom:10px}
+  .seg div{flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:7px 0;border-radius:9px;color:#55575c}
+  .seg .on{background:#fff;color:#0D0D0D;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .seg .on.e{color:#9A5B00}
+  .ages{display:flex;gap:6px;margin-bottom:10px}
+  .ages div{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;border:1.5px solid #E2E1DE;color:#55575c}
+  .ages .on{background:#0D0D0D;border-color:#0D0D0D;color:#fff}
+  .info{display:flex;gap:8px;font-size:11px;color:#55575c;margin:0 2px 10px;font-weight:600}
+  .info i{font-style:normal;background:#fff;border-radius:8px;padding:4px 8px;border:1px solid #ECEAE6}
+  .mt{font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:#EF5B3C;margin:4px 4px 6px}
+  .food{padding:10px 12px 6px}
+  .food .fn{font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .hd{display:flex;font-size:9.5px;color:#9A9CA2;font-weight:700;margin-top:6px;padding-bottom:3px;border-bottom:1px solid #F0EFED}
+  .hd .n{flex:1}.hd .a{width:52px;text-align:right}.hd .b{width:62px;text-align:right}
+  .pr{display:flex;font-size:12px;padding:5px 0;border-bottom:1px solid #F6F5F3;align-items:baseline}
+  .pr:last-child{border-bottom:0}
+  .pr .n{flex:1;color:#2a2b2e}.pr .a{width:52px;text-align:right;color:#77797E;font-size:11px}.pr .b{width:62px;text-align:right;font-weight:800}
+  .row2{display:flex;align-items:center;justify-content:space-between;padding:12px;font-size:13px;font-weight:800}
+  .row2 small{display:block;font-size:10.5px;color:#77797E;font-weight:600;margin-top:2px}
+  .fade{position:absolute;left:0;right:0;bottom:62px;height:40px;background:linear-gradient(rgba(247,246,244,0),#F7F6F4)}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.05);display:flex;justify-content:space-around;align-items:center;padding:0 4px}
+  .t{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:600;color:#9A9CA2;width:56px}
+  .t .ib{width:44px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+  .t.on{color:#EF5B3C}.t.on .ib{background:#FFE9E2}
+  .new{position:absolute;top:-6px;right:2px;background:#EF5B3C;color:#fff;font-size:8px;font-weight:800;border-radius:6px;padding:1px 4px}
+  .note{font-size:11px;color:#9A9CA2;text-align:center;margin:8px 0}
+</style>
+
+<h2>Menyu — telefon uchun ro'yxat</h2>
+<p class="subtitle">Yangi <b>"Menyu"</b> tabi. Har bir mahsulotda ikkita miqdor: <b>1 bola uchun (g)</b> va <b>jami bolalar uchun (kg)</b>. Narx/summa ko'rsatilmaydi. Taom va mahsulot nomlari bazadagidek chiqadi (bu yerda namuna).</p>
+
+<div class="row">
+
+  <!-- 1. SHANBA: faqat taxminiy -->
+  <div class="col">
+    <div class="ph"><div class="sc">
+      <div class="hero">
+        <div class="sb"><span>14:39</span><span>▮▮▯ 34%</span></div>
+        <div class="kg">Menyu</div>
+        <div class="chip">Ангрен 1-ДМТТ</div>
+      </div>
+      <div class="sheet">
+        <div class="est"><b>TAXMINIY MENYU</b><span>Dushanba, 30-noyabr uchun. Haqiqiy menyu shu kuni tasdiqlanadi.</span></div>
+        <div class="info"><i>3-7 ёш</i><i>45 bola</i><i>6 xodim</i></div>
+        <div class="mt">НОНУШТА</div>
+        <div class="card food">
+          <div class="fn">Сутли гуруч бўтқа</div>
+          <div class="hd"><span class="n">Mahsulot</span><span class="a">1 bola</span><span class="b">Jami</span></div>
+          <div class="pr"><span class="n">Гуруч</span><span class="a">25 g</span><span class="b">1,13 kg</span></div>
+          <div class="pr"><span class="n">Сут</span><span class="a">150 g</span><span class="b">6,75 l</span></div>
+          <div class="pr"><span class="n">Шакар</span><span class="a">8 g</span><span class="b">0,36 kg</span></div>
+          <div class="pr"><span class="n">Сариёғ</span><span class="a">5 g</span><span class="b">0,23 kg</span></div>
+        </div>
+        <div class="card food">
+          <div class="fn">Чой</div>
+          <div class="hd"><span class="n">Mahsulot</span><span class="a">1 bola</span><span class="b">Jami</span></div>
+          <div class="pr"><span class="n">Чой</span><span class="a">1 g</span><span class="b">0,05 kg</span></div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <div class="tabs">
+        <div class="t"><div class="ib">⌂</div>Bosh</div>
+        <div class="t on" style="position:relative"><div class="ib">☰</div>Menyu<span class="new">yangi</span></div>
+        <div class="t"><div class="ib">◎</div>Davomat</div>
+        <div class="t"><div class="ib">◔</div>Xabarlar</div>
+        <div class="t"><div class="ib">○</div>Profil</div>
+      </div>
+    </div></div>
+    <div class="tag">Dam olish kuni<small>Bugungi menyu yo'q — faqat keyingi ish kunining <b>TAXMINIY</b> menyusi, tepada katta sariq yozuv bilan. Sonlar oshpaz yuborgan bolalar soni bo'yicha.</small></div>
+  </div>
+
+  <!-- 2. ISH KUNI: haqiqiy, 2 yosh guruhi -->
+  <div class="col">
+    <div class="ph"><div class="sc">
+      <div class="hero">
+        <div class="sb"><span>10:24</span><span>▮▮▮ 80%</span></div>
+        <div class="kg">Menyu</div>
+        <div class="chip">12-son DMTT</div>
+      </div>
+      <div class="sheet">
+        <div class="seg"><div class="on">Bugun · Haqiqiy</div><div>Ertaga · Taxminiy</div></div>
+        <div class="real"><b>HAQIQIY MENYU</b><span>Juma, 27-noyabr</span></div>
+        <div class="ages"><div>3-4 ёш</div><div class="on">5-7 ёш</div></div>
+        <div class="info"><i>38 bola</i><i>6 xodim</i></div>
+        <div class="mt">ТУШЛИК</div>
+        <div class="card food">
+          <div class="fn">Мастава</div>
+          <div class="hd"><span class="n">Mahsulot</span><span class="a">1 bola</span><span class="b">Jami</span></div>
+          <div class="pr"><span class="n">Гуруч</span><span class="a">20 g</span><span class="b">0,76 kg</span></div>
+          <div class="pr"><span class="n">Мол гўшти</span><span class="a">30 g</span><span class="b">1,14 kg</span></div>
+          <div class="pr"><span class="n">Картошка</span><span class="a">40 g</span><span class="b">1,52 kg</span></div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <div class="tabs">
+        <div class="t"><div class="ib">⌂</div>Bosh</div>
+        <div class="t on"><div class="ib">☰</div>Menyu</div>
+        <div class="t"><div class="ib">◎</div>Davomat</div>
+        <div class="t"><div class="ib">◔</div>Xabarlar</div>
+        <div class="t"><div class="ib">○</div>Profil</div>
+      </div>
+    </div></div>
+    <div class="tag">Ish kuni<small>Tepada almashtirgich: <b>Bugun · Haqiqiy</b> (yashil) va <b>Ertaga · Taxminiy</b> (sariq). Bir nechta yosh guruhi bo'lsa — guruh tugmalari.</small></div>
+  </div>
+
+  <!-- 3. RO'YXAT OXIRI: xodimlar + kun bo'yi jami -->
+  <div class="col">
+    <div class="ph"><div class="sc">
+      <div class="hero">
+        <div class="sb"><span>10:25</span><span>▮▮▮ 80%</span></div>
+        <div class="kg">Menyu</div>
+        <div class="chip">12-son DMTT</div>
+      </div>
+      <div class="sheet">
+        <div class="note">… ovqat vaqtlari va taomlar …</div>
+        <div class="mt">XODIMLAR OVQATI · 6 KISHI</div>
+        <div class="card food">
+          <div class="fn">Мастава, нон</div>
+          <div class="hd"><span class="n">Mahsulot</span><span class="a">1 xodim</span><span class="b">Jami</span></div>
+          <div class="pr"><span class="n">Гуруч</span><span class="a">20 g</span><span class="b">0,12 kg</span></div>
+          <div class="pr"><span class="n">Мол гўшти</span><span class="a">30 g</span><span class="b">0,18 kg</span></div>
+        </div>
+        <div class="mt">KUN BO'YI JAMI · OMBORDAN OLISH</div>
+        <div class="card food">
+          <div class="hd"><span class="n">Bolalar + xodimlar</span><span class="b">Jami</span></div>
+          <div class="pr"><span class="n">Гуруч</span><span class="b">3,27 kg</span></div>
+          <div class="pr"><span class="n">Мол гўшти</span><span class="b">2,46 kg</span></div>
+          <div class="pr"><span class="n">Сут</span><span class="b">6,75 l</span></div>
+          <div class="pr"><span class="n">Картошка</span><span class="b">1,76 kg</span></div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <div class="tabs">
+        <div class="t"><div class="ib">⌂</div>Bosh</div>
+        <div class="t on"><div class="ib">☰</div>Menyu</div>
+        <div class="t"><div class="ib">◎</div>Davomat</div>
+        <div class="t"><div class="ib">◔</div>Xabarlar</div>
+        <div class="t"><div class="ib">○</div>Profil</div>
+      </div>
+    </div></div>
+    <div class="tag">Ro'yxat oxiri (taklif)<small><b>Xodimlar ovqati</b> — web hujjatdagidek alohida. <b>Kun bo'yi jami</b> — har bir mahsulotdan butun kunga qancha kerak (ombordan olish uchun). Keraksiz bo'lsa olib tashlaymiz.</small></div>
+  </div>
+
+  <!-- 4. HOLATLAR -->
+  <div class="col">
+    <div class="ph"><div class="sc">
+      <div class="hero">
+        <div class="sb"><span>08:12</span><span>▮▮▯ 64%</span></div>
+        <div class="off">⌀ Internet yo'q · 08:05 dagi menyu</div>
+        <div class="kg" style="margin-top:6px">Menyu</div>
+      </div>
+      <div class="sheet">
+        <div class="seg"><div class="on">Bugun · Haqiqiy</div><div>Ertaga · Taxminiy</div></div>
+        <div class="card" style="padding:22px 16px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:50%;background:#FDF3E0;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;color:#D08700">◷</div>
+          <div style="font-size:15px;font-weight:800;margin-top:10px">Bugungi menyu hali tayyor emas</div>
+          <div style="font-size:11.5px;color:#77797E;margin-top:4px;line-height:1.45">Texnolog kunni ochgandan keyin shu yerda chiqadi. Hozircha ertangi taxminiy menyuni ko'rishingiz mumkin.</div>
+        </div>
+        <div class="note" style="margin-top:14px">Internet bo'lmasa — oxirgi yuklangan menyu ko'rinadi, tepada qachon yuklangani yoziladi.</div>
+      </div>
+      <div class="tabs">
+        <div class="t"><div class="ib">⌂</div>Bosh</div>
+        <div class="t on"><div class="ib">☰</div>Menyu</div>
+        <div class="t"><div class="ib">◎</div>Davomat</div>
+        <div class="t"><div class="ib">◔</div>Xabarlar</div>
+        <div class="t"><div class="ib">○</div>Profil</div>
+      </div>
+    </div></div>
+    <div class="tag">Hali tayyor emas / internetsiz<small>Ish kuni ertalab, texnolog kunni ochmaguncha. Internet yo'q bo'lsa telefonda saqlangan oxirgi menyu ko'rsatiladi.</small></div>
+  </div>
+
+</div>
