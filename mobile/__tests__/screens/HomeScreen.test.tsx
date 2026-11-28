@@ -4,6 +4,8 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HomeScreen } from '../../src/screens/HomeScreen';
 import { api } from '../../src/api/client';
+import { MENU_KEY } from '../../src/api/menu';
+import { sampleMenu } from '../../__fixtures__/menu';
 import type { ChildrenCountState, TimeWindow } from '../../src/api/childrenCount';
 
 // getTodayState / submitChildrenCount shu axios nusxasi orqali ishlaydi. Ularni tarmoq chegarasida
@@ -36,8 +38,8 @@ const state = (over: Partial<ChildrenCountState> = {}): ChildrenCountState => ({
   ...over,
 });
 
-function renderHome() {
-  const client = new QueryClient({
+function renderHome(existing?: QueryClient) {
+  const client = existing ?? new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
       mutations: { retry: false, gcTime: Infinity },
@@ -105,6 +107,28 @@ describe('HomeScreen', () => {
     expect(await findByText('Yuborildi')).toBeTruthy();
     expect(post).toHaveBeenCalledWith('/chef/children-count', { counts: { 1: 18, 2: 42, 3: 5 } });
     expect(getByText('65')).toBeTruthy();
+  });
+
+  it("muvaffaqiyatli yuborishdan keyin menyu keshi yaroqsiz deb belgilanadi (MENU_KEY)", async () => {
+    getToday.mockResolvedValue({ data: state() });
+    post.mockResolvedValue({
+      data: state({ submitted: true, today_counts: { '1': 18, '2': 42, '3': 5 } }),
+    });
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity },
+        mutations: { retry: false, gcTime: Infinity },
+      },
+    });
+    client.setQueryData(MENU_KEY, sampleMenu);
+    expect(client.getQueryState(MENU_KEY)?.isInvalidated).toBe(false);
+    const { findByLabelText, getByLabelText, getByText, findByText } = renderHome(client);
+    fireEvent.changeText(await findByLabelText('1–3 yosh'), '18');
+    fireEvent.changeText(getByLabelText('3–7 yosh'), '42');
+    fireEvent.changeText(getByLabelText('Qisqa muddatli'), '5');
+    fireEvent.press(getByText('Yuborish'));
+    expect(await findByText('Yuborildi')).toBeTruthy();
+    expect(client.getQueryState(MENU_KEY)?.isInvalidated).toBe(true);
   });
 
   it("yuborishda tarmoq xatosi: tushunarli banner, texnik matn yo'q", async () => {
