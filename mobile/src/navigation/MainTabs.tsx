@@ -3,10 +3,12 @@ import { View, StyleSheet } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
+import { MenuScreen } from '../screens/MenuScreen';
 import { AttendanceScreen } from '../screens/AttendanceScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { HomeIcon } from '../components/icons/HomeIcon';
+import { MenuIcon } from '../components/icons/MenuIcon';
 import { PinIcon } from '../components/icons/PinIcon';
 import { BellIcon } from '../components/icons/BellIcon';
 import { UserIcon } from '../components/icons/UserIcon';
@@ -68,6 +70,11 @@ export function MainTabs() {
         name="Home"
         component={HomeScreen}
         options={{ tabBarLabel: 'Bosh', tabBarIcon: icon(HomeIcon) }}
+      />
+      <Tab.Screen
+        name="Menu"
+        component={MenuScreen}
+        options={{ tabBarLabel: 'Menyu', tabBarIcon: icon(MenuIcon) }}
       />
       <Tab.Screen
         name="Attendance"
