@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { Path, Circle } from 'react-native-svg';
+import { Path, Circle, Rect } from 'react-native-svg';
 import { HomeIcon } from '../../src/components/icons/HomeIcon';
 import { PinIcon } from '../../src/components/icons/PinIcon';
 import { BellIcon } from '../../src/components/icons/BellIcon';
@@ -17,6 +17,7 @@ import { LogoutIcon } from '../../src/components/icons/LogoutIcon';
 import { SyncIcon } from '../../src/components/icons/SyncIcon';
 import { WifiOffIcon } from '../../src/components/icons/WifiOffIcon';
 import { AlertIcon } from '../../src/components/icons/AlertIcon';
+import { MenuIcon } from '../../src/components/icons/MenuIcon';
 
 describe('icons', () => {
   it('HomeIcon berilgan o\'lcham va rangni qo\'llaydi, o\'ziga xos yo\'lni chizadi', () => {
@@ -81,12 +82,25 @@ describe('icons', () => {
     expect(paths[0].props.d).toBe('M4.5 20.5a7.5 7.5 0 0 1 15 0');
   });
 
-  it("barcha 16 ikonka umumiy chiziq uslubini (fill, strokeWidth, viewBox, burchaklar) qo'llaydi", () => {
+  it("MenuIcon o'lcham va rangni qo'llaydi, menyu varag'i va qatorlarni chizadi", () => {
+    const { getByTestId, UNSAFE_getAllByType } = render(
+      <MenuIcon size={26} color="#EF5B3C" testID="m" />,
+    );
+    const svg = getByTestId('m');
+    expect(svg.props.width).toBe(26);
+    expect(svg.props.stroke).toBe('#EF5B3C');
+    expect(UNSAFE_getAllByType(Rect)).toHaveLength(1);
+    expect(UNSAFE_getAllByType(Path)).toHaveLength(1);
+    expect(UNSAFE_getAllByType(Path)[0].props.d).toBe('M9 8.5h6M9 12.5h6M9 16.5h3.5');
+  });
+
+  it("barcha 17 ikonka umumiy chiziq uslubini (fill, strokeWidth, viewBox, burchaklar) qo'llaydi", () => {
     const all = [
       HomeIcon, PinIcon, BellIcon, UserIcon, MailIcon, LockIcon, EyeIcon, EyeOffIcon,
       CalendarIcon, CameraIcon, ClockIcon, CheckIcon, LogoutIcon, SyncIcon, WifiOffIcon, AlertIcon,
+      MenuIcon,
     ];
-    expect(all).toHaveLength(16);
+    expect(all).toHaveLength(17);
     all.forEach((Icon) => {
       const svg = render(<Icon color="#000000" testID="x" />).getByTestId('x');
       // react-native-svg parses viewBox="0 0 24 24" into these four numeric

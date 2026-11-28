@@ -50,4 +50,10 @@ export const colors = {
   scrim: 'rgba(0,0,0,0.45)',
   shadow: '#281E14',
   tabShadow: 'rgba(0,0,0,0.05)',
+  // Menyu (01-menyu.html): belgi kartalari chegarasi, almashtirgich izi, mahsulot qatori chizig'i.
+  warnBorder: '#F2C46D',
+  warnStrong: '#9A5B00',
+  okBorder: '#9ED3B1',
+  trackBg: '#ECEAE6',
+  rowDivider: '#F6F5F3',
 } as const;

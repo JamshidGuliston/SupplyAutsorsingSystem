@@ -17,7 +17,16 @@ export type TextVariant =
   | 'total'
   | 'label'
   | 'pill'
-  | 'buttonSm';
+  | 'buttonSm'
+  | 'markLg'
+  | 'mark'
+  | 'small'
+  | 'smallStrong'
+  | 'mealTime'
+  | 'dishTitle'
+  | 'colHeader'
+  | 'cellStrong'
+  | 'segment';
 
 export const typography: Record<TextVariant, TextStyle> = {
   body: { fontSize: 15, lineHeight: 22, fontWeight: '400', letterSpacing: 0 },
@@ -37,4 +46,20 @@ export const typography: Record<TextVariant, TextStyle> = {
   label: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0 },
   pill: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 0 },
   buttonSm: { fontSize: 13, lineHeight: 18, fontWeight: '700', letterSpacing: 0 },
+  // Menyu (01-menyu.html): belgi kartasi, ovqat vaqti, taom kartasi jadvali, almashtirgich.
+  markLg: { fontSize: 19, lineHeight: 24, fontWeight: '900', letterSpacing: 1.5 },
+  mark: { fontSize: 15, lineHeight: 20, fontWeight: '900', letterSpacing: 1 },
+  small: { fontSize: 11, lineHeight: 15, fontWeight: '400', letterSpacing: 0 },
+  smallStrong: { fontSize: 11, lineHeight: 14, fontWeight: '600', letterSpacing: 0 },
+  mealTime: {
+    fontSize: 10.5,
+    lineHeight: 14,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  dishTitle: { fontSize: 13, lineHeight: 18, fontWeight: '800', letterSpacing: 0 },
+  colHeader: { fontSize: 9.5, lineHeight: 12, fontWeight: '700', letterSpacing: 0 },
+  cellStrong: { fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 0 },
+  segment: { fontSize: 11.5, lineHeight: 15, fontWeight: '700', letterSpacing: 0 },
 };
