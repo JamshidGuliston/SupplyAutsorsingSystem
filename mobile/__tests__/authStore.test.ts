@@ -22,6 +22,8 @@ jest.mock('../src/push/fcm', () => ({
 
 import { useAuthStore } from '../src/auth/authStore';
 import { loadUser } from '../src/auth/userStore';
+import { saveMenu, loadMenu } from '../src/menu/menuCache';
+import { sampleMenu } from '../__fixtures__/menu';
 import { queryClient } from '../src/api/queryClient';
 import { CHILDREN_COUNT_KEY } from '../src/api/childrenCount';
 import { useAttendanceStore } from '../src/attendance/attendanceStore';
@@ -54,6 +56,12 @@ describe('authStore', () => {
     expect(useAuthStore.getState().status).toBe('unauthenticated');
     expect(useAuthStore.getState().user).toBeNull();
     expect(loadUser()).toBeNull();
+  });
+
+  it('clearSession menyu keshini ham tozalaydi', async () => {
+    saveMenu(sampleMenu, 1);
+    await useAuthStore.getState().clearSession();
+    expect(loadMenu()).toBeNull();
   });
 
   it("chiqishda kesh va davomat do'koni tozalanadi — keyingi hisob oldingisining bog'chasini ko'rmaydi", async () => {

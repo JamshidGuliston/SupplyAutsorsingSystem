@@ -13,6 +13,7 @@ import {
   useChildrenCountToday,
   CHILDREN_COUNT_KEY,
 } from '../api/childrenCount';
+import { MENU_KEY } from '../api/menu';
 import { userFacingError, errorCode } from '../api/errors';
 import { childrenCountView } from '../lib/childrenCountView';
 
@@ -27,6 +28,8 @@ export function ChildrenCountSection() {
     mutationFn: (counts: Record<number, number>) => submitChildrenCount(counts),
     onSuccess: (newState) => {
       qc.setQueryData(CHILDREN_COUNT_KEY, newState);
+      // Bolalar soni o'zgardi — menyudagi grammlar qayta hisoblansin.
+      qc.invalidateQueries({ queryKey: MENU_KEY });
       setInputs({});
       setSubmitError(null);
     },
