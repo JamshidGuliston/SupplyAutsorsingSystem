@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
 use App\Http\Controllers\Api\V1\Chef\AttendanceController;
 use App\Http\Controllers\Api\V1\Chef\LocationEventController;
+use App\Http\Controllers\Api\V1\Chef\MenuController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->group(function () {
@@ -43,5 +44,6 @@ Route::prefix('v1')->group(function () {
         Route::get('children-count/today', [\App\Http\Controllers\Api\V1\Chef\ChildrenCountController::class, 'today']);
         Route::post('children-count', [\App\Http\Controllers\Api\V1\Chef\ChildrenCountController::class, 'submit'])
             ->middleware('throttle:30,1');
+        Route::get('menu', [MenuController::class, 'show']);
     });
 });
