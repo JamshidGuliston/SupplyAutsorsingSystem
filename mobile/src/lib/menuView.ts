@@ -34,9 +34,10 @@ export function formatTotal(v: number | null, precision: 2 | 3): string {
   return v.toFixed(precision).replace('.', ',');
 }
 
-// Bir birlikka me'yor: oxiridagi nollar tashlanadi, vergul bilan.
+// Bir birlikka me'yor: xom qiymat (yaxlitlanmaydi), oxiridagi nollarsiz, vergul bilan.
+// toPrecision(12) faqat ikkilik shovqinini tashlaydi (0.1 + 0.2 -> 0.3), 0.0625 o'zgarmaydi.
 export function formatPerUnit(v: number): string {
-  return String(parseFloat(v.toFixed(3))).replace('.', ',');
+  return String(Number(v.toPrecision(12))).replace('.', ',');
 }
 
 export function relDayLabel(key: string, todayKey: string): string {
@@ -47,10 +48,12 @@ export function relDayLabel(key: string, todayKey: string): string {
   return uzDateLabelForKey(key).split(',')[0];
 }
 
-// Eski kesh: kun o'zgargan bo'lsa "kun ochilgan" va haqiqiy menyuni tashlab yuboramiz.
+// Eski kesh: kun o'zgargan bo'lsa "kun ochilgan" va haqiqiy menyuni tashlab yuboramiz;
+// sanasi bugundan oldin qolgan taxminiy menyu ham endi kerak emas (YYYY-MM-DD satr solishtiruvi).
 export function applyStaleGuard(d: MenuResponse, todayKey: string): MenuResponse {
   if (d.today === todayKey) return d;
-  return { ...d, today: todayKey, day_opened: false, actual: null, hidden: false };
+  const estimate = d.estimate && d.estimate.date < todayKey ? null : d.estimate;
+  return { ...d, today: todayKey, day_opened: false, actual: null, hidden: false, estimate };
 }
 
 export function menuLayout(d: MenuResponse): { segments: boolean; defaultTab: 'actual' | 'estimate' } {

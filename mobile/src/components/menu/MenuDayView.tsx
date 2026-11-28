@@ -14,9 +14,12 @@ const CHILD_COLUMNS: MenuFoodColumns = { name: 'Mahsulot', perUnit: '1 bola', to
 const WORKER_COLUMNS: MenuFoodColumns = { name: 'Mahsulot', perUnit: '1 xodim', total: 'Jami' };
 const DAY_TOTAL_COLUMNS: MenuFoodColumns = { name: 'Bolalar + xodimlar', total: 'Jami' };
 
+// Son va birlik; birlik bo'sh bo'lsa oxirida bo'sh joy qoldirmaymiz.
+const withUnit = (value: string, unit: string): string => (unit ? `${value} ${unit}` : value);
+
 // Jami: serverdagi qiymat aynan `precision` xona bilan + birlik; null bo'lsa birliksiz "—".
 const totalLabel = (v: number | null, unit: string, precision: 2 | 3): string =>
-  v === null ? formatTotal(v, precision) : `${formatTotal(v, precision)} ${unit}`;
+  v === null ? formatTotal(v, precision) : withUnit(formatTotal(v, precision), unit);
 
 // Bir kunlik menyu ro'yxati (maket 01-menyu.html, 1–3-telefonlar): belgi kartasi, guruh tugmalari,
 // ma'lumot qatori, ovqat vaqtlari va taomlar (doim ochiq), xodimlar ovqati, kun bo'yi jami.
@@ -132,7 +135,7 @@ function GroupBody({ group, multi, precision }: { group: MenuGroup; multi: boole
               rows={food.products.map((p, i) => ({
                 key: `${p.id}-${i}`,
                 name: p.name,
-                perUnit: `${formatPerUnit(p.per_child)} ${p.per_child_unit}`,
+                perUnit: withUnit(formatPerUnit(p.per_child), p.per_child_unit),
                 total: totalLabel(p.total, p.unit, precision),
               }))}
             />
@@ -149,7 +152,7 @@ function GroupBody({ group, multi, precision }: { group: MenuGroup; multi: boole
             rows={workers.products.map((p, i) => ({
               key: `${p.id}-${i}`,
               name: p.name,
-              perUnit: `${formatPerUnit(p.per_person)} ${p.per_child_unit}`,
+              perUnit: withUnit(formatPerUnit(p.per_person), p.per_child_unit),
               total: totalLabel(p.total, p.unit, precision),
             }))}
           />

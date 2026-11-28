@@ -37,6 +37,11 @@ describe('menuView', () => {
     expect(formatPerUnit(25)).toBe('25');
     expect(formatPerUnit(0.5)).toBe('0,5');
     expect(formatPerUnit(12.5)).toBe('12,5');
+    // Xom qiymat: 3 xonaga yaxlitlanmaydi (spets §7).
+    expect(formatPerUnit(0.0625)).toBe('0,0625');
+    expect(formatPerUnit(0.00125)).toBe('0,00125');
+    // Faqat ikkilik shovqini tashlanadi (xodimlar uchun yig'indi).
+    expect(formatPerUnit(0.1 + 0.2)).toBe('0,3');
   });
 
   it('relDayLabel', () => {
@@ -63,9 +68,24 @@ describe('menuView', () => {
     expect(applyStaleGuard(same, '2026-11-30')).toBe(same);
   });
 
+  it("applyStaleGuard: o'tib ketgan kunning taxminiy menyusi ham tashlanadi", () => {
+    // Juma keshi: taxminiy dushanba uchun; dushanba ertalab hali kerak, seshanba — yo'q.
+    const fri = data({ today: '2026-11-27', estimate: day('2026-11-30') });
+    expect(applyStaleGuard(fri, '2026-11-30').estimate).toBe(fri.estimate);
+    expect(applyStaleGuard(fri, '2026-11-29').estimate).toBe(fri.estimate);
+    expect(applyStaleGuard(fri, '2026-12-01').estimate).toBeNull();
+    // Kesh kuni o'zgarmagan bo'lsa tegilmaydi.
+    expect(applyStaleGuard(data({ estimate: day('2026-11-30') }), '2026-11-30').estimate).not.toBeNull();
+  });
+
   it('menuLayout', () => {
     expect(menuLayout(data({ today: '2026-11-28' }))).toEqual({ segments: false, defaultTab: 'estimate' });
     expect(menuLayout(data({ actual: day('2026-11-30'), day_opened: true }))).toEqual({ segments: true, defaultTab: 'actual' });
     expect(menuLayout(data({}))).toEqual({ segments: true, defaultTab: 'estimate' });
+    // Dam olish kuni, lekin texnolog kunni ochgan: almashtirgich ko'rinadi.
+    expect(menuLayout(data({ today: '2026-11-28', day_opened: true }))).toEqual({ segments: true, defaultTab: 'estimate' });
+    expect(
+      menuLayout(data({ today: '2026-11-29', day_opened: true, actual: day('2026-11-29') })),
+    ).toEqual({ segments: true, defaultTab: 'actual' });
   });
 });

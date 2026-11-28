@@ -213,4 +213,19 @@ describe('MenuDayView', () => {
     expect(queryByText('— кг')).toBeNull();
     expect(queryByText('1,13 кг')).toBeNull();
   });
+
+  it("birlik bo'sh bo'lsa oxirida bo'sh joy qolmaydi", () => {
+    const d = weekendEstimate();
+    const p = d.groups[0].meals[0].foods[0].products[0];
+    p.unit = '';
+    p.per_child_unit = '';
+    d.day_total[0].unit = '';
+    const raw = { normalizer: (t: string) => t };
+    const { getByText, queryByText } = render(<MenuDayView day={d} kind="estimate" />);
+    expect(getByText('1,13', raw)).toBeTruthy();
+    expect(queryByText('1,13 ', raw)).toBeNull();
+    expect(getByText('25', raw)).toBeTruthy();
+    expect(getByText('4,17', raw)).toBeTruthy();
+    expect(queryByText('4,17 ', raw)).toBeNull();
+  });
 });
