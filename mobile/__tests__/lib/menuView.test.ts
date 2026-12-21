@@ -1,3 +1,4 @@
+import { describe, it, expect } from '@jest/globals';
 import {
   isMenuHiddenNow, msUntilMenuVisible, formatTotal, formatPerUnit, relDayLabel,
   isWeekendKey, applyStaleGuard, menuLayout, nextMenuBoundaryMs, serverHiddenRetryAt,
